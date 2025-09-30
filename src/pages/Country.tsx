@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 
 function Country() {
@@ -7,9 +7,9 @@ function Country() {
   const [id, setId] = useState(0);
   const [name, setName] = useState("");
   const [image, setImage] = useState<File | null>(null);
-  
-  const baseUrl = "https://localhost:7071/api/Countries";
-  const imageBasePath = "https://localhost:7071/api/Uploads";
+
+  const baseUrl = "http://localhost:7070/api/countries";
+  const imageBasePath = "http://localhost:7070/api/uploads";
 
   useEffect(() => {
     loadCountries();
@@ -40,7 +40,10 @@ function Country() {
     e.preventDefault();
 
     const formData = new FormData();
-    formData.append("id", id.toString());
+    if (id !== 0) {
+      formData.append("id", id.toString());
+    }
+
     formData.append("name", name);
     if (image) {
       formData.append("image", image);
@@ -58,7 +61,7 @@ function Country() {
         });
     } else {
       axios
-        .put(baseUrl, formData, {
+        .put(`${baseUrl}/${id}`, formData, {
           headers: { "Content-Type": "multipart/form-data" },
         })
         .then(() => {
@@ -71,7 +74,7 @@ function Country() {
 
   // Edit
   const handleEdit = (country: any) => {
-    setId(country.id);
+    setId(country._id);
     setName(country.name);
   };
 
@@ -130,7 +133,7 @@ function Country() {
                 setImage(e.target.files[0]);
               }
             }}
-            required={id === 0}
+            // required={id === 0}
           />
         </div>
 
@@ -154,6 +157,42 @@ function Country() {
         </thead>
         <tbody>
           {countries.map((c: any) => (
+            <tr key={c._id}>
+              <td>{c.countryId}</td>
+              <td>{c.name}</td>
+              <td>
+                {c.image && (
+                  <img
+                    src={`${imageBasePath}/${c.image}`}
+                    alt={c.name}
+                    style={{
+                      width: "60px",
+                      height: "40px",
+                      objectFit: "cover",
+                    }}
+                  />
+                )}
+              </td>
+              <td>
+                <button
+                  className="btn btn-sm btn-warning me-2"
+                  style={{ width: "70px" }}
+                  onClick={() => handleEdit(c)}
+                >
+                  Edit
+                </button>
+                <button
+                  className="btn btn-sm btn-danger"
+                  style={{ width: "70px" }}
+                  onClick={() => handleDelete(c._id)}
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          ))}
+
+          {/* {countries.map((c: any) => (
             <tr key={c.id}>
               <td>{c.id}</td>
               <td>{c.name}</td>
@@ -179,7 +218,7 @@ function Country() {
                 </button>
               </td>
             </tr>
-          ))}
+          ))} */}
         </tbody>
       </table>
     </div>
